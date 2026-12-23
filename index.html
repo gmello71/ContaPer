@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ContaPer</title><meta name="robots" content="noindex, nofollow, noarchive"><meta name="theme-color" content="#8a3b1f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ContaPer"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{--bg:#f4f2ea;--fg:#23261e;--mu:#6b6f60;--li:#dad7c8;--pa:#fcfbf7;--ac:#8a3b1f}@media (prefers-color-scheme:dark){:root{--bg:#171a14;--fg:#ecebe2;--mu:#a4a794;--li:#363b2e;--pa:#1f231a;--ac:#b4532c;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif;padding:24px}form{width:100%;max-width:340px}[hidden]{display:none!important}h1{font-size:26px;margin:0 0 4px}p{color:var(--mu);margin:0 0 16px}label{font-size:14px}
+.w{position:relative;margin:6px 0 12px}input{width:100%;font:17px ui-monospace,Menlo,monospace;padding:12px 44px 12px 12px;border:1px solid var(--li);border-radius:8px;background:var(--pa);color:var(--fg)}.x{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--mu);font-size:22px}
+.g{width:100%;padding:13px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:600 16px system-ui}#m{min-height:24px;margin-top:12px;color:var(--fg)}</style></head><body>
+<form id="f" hidden><h1>ContaPer</h1><p>Escreva a sua chave. Só é pedida uma vez em cada aparelho.</p><label for="c">Chave</label><div class="w"><input id="c" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="x" id="x" aria-label="Apagar o campo" hidden>&times;</button></div><button class="g">Entrar</button><div id="m" role="status"></div></form><p id="l">A abrir&hellip;</p>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},b=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})},D=null;
+var gl=function(){try{return localStorage.getItem('cp_chave')}catch(e){return null}};
+function form(t){$('l').hidden=true;$('f').hidden=false;$('m').textContent=t||''}
+async function abrir(k){if(!D){var r=await fetch('dados.json');if(!r.ok)throw new Error('rede');D=await r.json()}
+ var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
+ var a=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(D.s),iterations:D.it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ var h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(D.i)},a,b(D.d)));
+ try{localStorage.setItem('cp_chave',k)}catch(e){}document.open();document.write(h);document.close()}
+function erro(e){form(e&&e.name==='OperationError'?'Chave errada. Confirme e tente de novo.':'Não consegui abrir os dados. Verifique a rede e tente de novo.')}
+$('c').oninput=function(){$('x').hidden=!this.value};$('x').onclick=function(){$('c').value='';$('x').hidden=true;$('c').focus()};
+$('f').onsubmit=function(e){e.preventDefault();var k=$('c').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!k){$('m').textContent='Escreva a chave.';return}$('m').textContent='A abrir…';abrir(k).catch(erro)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+var k0=gl();if(k0)abrir(k0).catch(erro);else form();
+})();
+</script></body></html>
