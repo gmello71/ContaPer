@@ -14,7 +14,7 @@ async function abrir(k){if(!D){var r=await fetch('dados.json');if(!r.ok)throw ne
  var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
  var a=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(D.s),iterations:D.it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
  var h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(D.i)},a,b(D.d)));
- try{localStorage.setItem('cp_chave',k)}catch(e){}document.open();document.write(h);document.close()}
+ try{localStorage.setItem('cp_chave',k)}catch(e){}document.open();document.write(h+'<script src="vivo.js"><\/script>');document.close()}
 function erro(e){form(e&&e.name==='OperationError'?'Chave errada. Confirme e tente de novo.':'Não consegui abrir os dados. Verifique a rede e tente de novo.')}
 $('c').oninput=function(){$('x').hidden=!this.value};$('x').onclick=function(){$('c').value='';$('x').hidden=true;$('c').focus()};
 $('f').onsubmit=function(e){e.preventDefault();var k=$('c').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!k){$('m').textContent='Escreva a chave.';return}$('m').textContent='A abrir…';abrir(k).catch(erro)};
