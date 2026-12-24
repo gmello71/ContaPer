@@ -81,6 +81,8 @@
   }
   ['s_m', 's_y', 's_b', 's_z'].forEach(i => $(i).addEventListener(i === 's_z' ? 'change' : 'input', () => { if (auto != null && +$('s_m').value === auto) { const m = ler(SK, {}) || {}; m.m = ''; por(SK, m); } }));
 
+  // valores para comparar no separador Contagens da GestPer
+  { const k = contas(); por('cp_vivo_ref', {ano: FN, prev: Object.fromEntries(Z.map(z => [z, Math.round(k.zs[z].prev)])), ant: Object.fromEntries(Z.map(z => [z, k.zs[z].ant]))}); }
   desenhar(); buscar();
   setInterval(() => { if (document.visibilityState === 'visible') buscar(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscar(); });
