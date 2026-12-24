@@ -10,11 +10,14 @@
 var $=function(i){return document.getElementById(i)},b=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})},D=null;
 var gl=function(){try{return localStorage.getItem('cp_chave')}catch(e){return null}};
 function form(t){$('l').hidden=true;$('f').hidden=false;$('m').textContent=t||''}
+/* a conta que transforma a chave na cifra demora de propósito; o resultado fica guardado neste aparelho, sem se poder copiar, para só se fazer uma vez */
+function bd(modo,f){return new Promise(function(ok,mal){var q=indexedDB.open('contaper',1);q.onupgradeneeded=function(){q.result.createObjectStore('c')};q.onerror=function(){mal(q.error)};q.onsuccess=function(){var t=q.result.transaction('c',modo),r=f(t.objectStore('c'));t.oncomplete=function(){q.result.close();ok(r.result)};t.onerror=t.onabort=function(){mal(t.error)}}})}
+function guardada(k){return bd('readonly',function(o){return o.get('chave')}).then(function(g){return g&&g.s===D.s&&g.it===D.it&&g.k===k?g.a:null}).catch(function(){return null})}
 async function abrir(k){if(!D){var r=await fetch('dados.json');if(!r.ok)throw new Error('rede');D=await r.json()}
- var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
- var a=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(D.s),iterations:D.it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ var a=await guardada(k);if(!a){var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
+ a=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(D.s),iterations:D.it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt'])}
  var h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(D.i)},a,b(D.d)));
- try{localStorage.setItem('cp_chave',k)}catch(e){}document.open();document.write(h+'<script src="vivo.js"><\/script>');document.close()}
+ try{localStorage.setItem('cp_chave',k)}catch(e){}bd('readwrite',function(o){return o.put({s:D.s,it:D.it,k:k,a:a},'chave')}).catch(function(){});document.open();document.write(h+'<script src="vivo.js"><\/script>');document.close()}
 function erro(e){form(e&&e.name==='OperationError'?'Chave errada. Confirme e tente de novo.':'Não consegui abrir os dados. Verifique a rede e tente de novo.')}
 $('c').oninput=function(){$('x').hidden=!this.value};$('x').onclick=function(){$('c').value='';$('x').hidden=true;$('c').focus()};
 $('f').onsubmit=function(e){e.preventDefault();var k=$('c').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!k){$('m').textContent='Escreva a chave.';return}$('m').textContent='A abrir…';abrir(k).catch(erro)};
